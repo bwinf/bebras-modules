@@ -1450,22 +1450,8 @@
     }
 
 
-    function ensurePrinterBooleanLabels() {
-        var context = getMainQuickAlgoContext();
+    function ensureBlocklyBooleanLabels() {
         var Blockly = getBlockly();
-        var language = (
-            window.stringsLanguage ||
-            getCodecastParameters().language ||
-            ""
-        ).toLowerCase();
-
-        if (
-            language.indexOf("de") !== 0 ||
-            !context ||
-            !isPrinterContext(context)
-        ) {
-            return;
-        }
 
         /*
          * Nur die sichtbaren Texte ändern. TRUE/FALSE bleiben die
@@ -3916,7 +3902,7 @@
         if (blocklyEnhancementsDirty) {
             blocklyEnhancementsDirty = false;
             ensureBwinfBlocklyColours();
-            ensurePrinterBooleanLabels();
+            ensureBlocklyBooleanLabels();
             removeBlocklyToolboxCollapser();
             makeRobotStartBlocksMovable();
         }
