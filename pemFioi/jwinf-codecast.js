@@ -1,5 +1,5 @@
 /*
- * Zusätzliche JwInf-Bedienelemente für Codecast 7.7
+ * Zusätzliche JwInf-Bedienelemente für Codecast 7.7/7.8
  *
  * Fügt dem Codecast-Menü folgende Aktionen hinzu:
  * - Kopieren
@@ -87,6 +87,66 @@
         },
         blocks: {}
     };
+
+
+    function ensureBwinfBlocklyColourCss() {
+        var style = document.getElementById(
+            "jwinf-blockly-bwinf-colours"
+        );
+
+        if (style) {
+            return;
+        }
+
+        style = document.createElement("style");
+        style.id = "jwinf-blockly-bwinf-colours";
+
+        /*
+         * Codecast 7.8 kapselt die Blockly-Instanz als Modul. Diese
+         * Regeln sind deshalb der DOM-Fallback, falls das Workspace-
+         * Objekt beim ersten Rendern noch nicht erreichbar ist.
+         * setColour()/das Theme bleiben die bevorzugte Variante.
+         */
+        style.textContent =
+            "#react-container .blocklyBlock.logic_blocks > .blocklyPath" +
+            "{fill:" + bwinfBlocklyColours.categories.logic +
+            " !important;}" +
+            "#react-container .blocklyBlock.loop_blocks > .blocklyPath," +
+            "#react-container .blocklyBlock.loops_blocks > .blocklyPath" +
+            "{fill:" + bwinfBlocklyColours.categories.loops +
+            " !important;}" +
+            "#react-container .blocklyBlock.math_blocks > .blocklyPath" +
+            "{fill:" + bwinfBlocklyColours.categories.math +
+            " !important;}" +
+            "#react-container .blocklyBlock.text_blocks > .blocklyPath," +
+            "#react-container .blocklyBlock.texts_blocks > .blocklyPath" +
+            "{fill:" + bwinfBlocklyColours.categories.texts +
+            " !important;}" +
+            "#react-container .blocklyBlock.list_blocks > .blocklyPath," +
+            "#react-container .blocklyBlock.lists_blocks > .blocklyPath" +
+            "{fill:" + bwinfBlocklyColours.categories.lists +
+            " !important;}" +
+            "#react-container .blocklyBlock.variable_blocks > .blocklyPath," +
+            "#react-container .blocklyBlock.variables_blocks > .blocklyPath" +
+            "{fill:" + bwinfBlocklyColours.categories.variables +
+            " !important;}" +
+            "#react-container .blocklyBlock.print > .blocklyPath," +
+            "#react-container .blocklyBlock.print_end > .blocklyPath" +
+            "{fill:" + bwinfBlocklyColours.categories.print +
+            " !important;}" +
+            "#react-container .blocklyBlock.read > .blocklyPath," +
+            "#react-container .blocklyBlock.readInteger > .blocklyPath," +
+            "#react-container .blocklyBlock.readFloat > .blocklyPath," +
+            "#react-container .blocklyBlock.eof > .blocklyPath," +
+            "#react-container .blocklyBlock.charToNumber > .blocklyPath," +
+            "#react-container .blocklyBlock.numberToChar > .blocklyPath," +
+            "#react-container .blocklyBlock.asciiToChar > .blocklyPath," +
+            "#react-container .blocklyBlock.charToAscii > .blocklyPath" +
+            "{fill:" + bwinfBlocklyColours.categories.read +
+            " !important;}";
+
+        document.head.appendChild(style);
+    }
 
 
     function getCodecastParameters() {
@@ -929,6 +989,31 @@
             return "variables";
         }
 
+        /*
+         * Die Printer-Blöcke stehen in Codecast 7.8 nicht immer mit
+         * ihrer Kategorie in availableBlocks. Ihre stabilen Typnamen
+         * reichen für die Zuordnung zur BWINF-Palette aus.
+         */
+        if (
+            blockType === "read" ||
+            blockType === "readInteger" ||
+            blockType === "readFloat" ||
+            blockType === "eof" ||
+            blockType === "charToNumber" ||
+            blockType === "numberToChar" ||
+            blockType === "asciiToChar" ||
+            blockType === "charToAscii"
+        ) {
+            return "read";
+        }
+
+        if (
+            blockType === "print" ||
+            blockType === "print_end"
+        ) {
+            return "print";
+        }
+
         for (i = 0; i < availableBlocks.length; i++) {
             block = availableBlocks[i];
 
@@ -1018,57 +1103,242 @@
     }
 
 
-    function recolourExistingBlocklyBlocks(context, Blockly) {
-        var workspaces = [];
-        var workspace;
-        var workspaceDatabase;
-        var workspaceIds;
-
-        if (
-            Blockly.Workspace &&
-            typeof Blockly.Workspace.getAll === "function"
-        ) {
-            workspaces = Blockly.Workspace.getAll();
-        } else if (
-            Blockly.Workspace &&
-            Blockly.Workspace.WorkspaceDB_
-        ) {
-            /*
-             * Die bei Codecast 7.7 verwendete Blockly-Version hat
-             * kein Workspace.getAll(). In WorkspaceDB_ stehen aber
-             * sowohl der Arbeitsbereich als auch das Bausteinlager.
-             */
-            workspaceDatabase =
-                Blockly.Workspace.WorkspaceDB_;
-
-            workspaceIds = Object.keys(
-                workspaceDatabase
-            );
-
-            workspaceIds.forEach(function (workspaceId) {
-                if (workspaceDatabase[workspaceId]) {
-                    workspaces.push(
-                        workspaceDatabase[workspaceId]
-                    );
-                }
-            });
-        }
-
-        /*
-         * Den Hauptarbeitsbereich sicherheitshalber ergänzen,
-         * falls er nicht in der Registry enthalten war.
-         */
-        workspace = getWorkspace();
-
+    function addBlocklyWorkspace(workspaces, workspace) {
         if (
             workspace &&
             workspaces.indexOf(workspace) === -1
         ) {
             workspaces.push(workspace);
         }
+    }
+
+
+    function addBlocklyFlyoutWorkspace(
+        workspaces,
+        owner
+    ) {
+        var flyout = null;
+        var flyoutWorkspace = null;
+
+        if (!owner) {
+            return;
+        }
+
+        if (typeof owner.getFlyout === "function") {
+            flyout = owner.getFlyout();
+        } else if (owner.flyout_) {
+            flyout = owner.flyout_;
+        }
+
+        if (!flyout) {
+            return;
+        }
+
+        if (typeof flyout.getWorkspace === "function") {
+            flyoutWorkspace = flyout.getWorkspace();
+        } else if (flyout.workspace_) {
+            flyoutWorkspace = flyout.workspace_;
+        }
+
+        addBlocklyWorkspace(
+            workspaces,
+            flyoutWorkspace
+        );
+    }
+
+
+    function getAllJwinfBlocklyWorkspaces(Blockly) {
+        var workspaces = [];
+        var workspaceDatabase;
+        var mainWorkspace;
+        var toolbox;
+
+        if (
+            Blockly &&
+            Blockly.Workspace &&
+            typeof Blockly.Workspace.getAll === "function"
+        ) {
+            Blockly.Workspace.getAll().forEach(
+                function (workspace) {
+                    addBlocklyWorkspace(
+                        workspaces,
+                        workspace
+                    );
+                }
+            );
+        } else if (
+            Blockly &&
+            Blockly.Workspace &&
+            Blockly.Workspace.WorkspaceDB_
+        ) {
+            workspaceDatabase =
+                Blockly.Workspace.WorkspaceDB_;
+
+            Object.keys(workspaceDatabase).forEach(
+                function (workspaceId) {
+                    addBlocklyWorkspace(
+                        workspaces,
+                        workspaceDatabase[workspaceId]
+                    );
+                }
+            );
+        }
+
+        /*
+         * Codecast 7.8 hält Blockly als Modul und muss es nicht mehr
+         * unter window.Blockly bereitstellen. Der QuickAlgo-Kontext
+         * enthält den Hauptarbeitsbereich trotzdem weiterhin.
+         */
+        mainWorkspace = getWorkspace();
+        addBlocklyWorkspace(workspaces, mainWorkspace);
+
+        if (mainWorkspace) {
+            addBlocklyFlyoutWorkspace(
+                workspaces,
+                mainWorkspace
+            );
+
+            if (
+                typeof mainWorkspace.getToolbox ===
+                "function"
+            ) {
+                toolbox = mainWorkspace.getToolbox();
+            } else if (mainWorkspace.toolbox_) {
+                toolbox = mainWorkspace.toolbox_;
+            }
+
+            addBlocklyFlyoutWorkspace(
+                workspaces,
+                toolbox
+            );
+        }
+
+        return workspaces;
+    }
+
+
+    function patchBwinfBlocklyTheme(workspace) {
+        var theme;
+        var blockStyles = {
+            logic_blocks: "logic",
+            loop_blocks: "loops",
+            loops_blocks: "loops",
+            math_blocks: "math",
+            text_blocks: "texts",
+            texts_blocks: "texts",
+            list_blocks: "lists",
+            lists_blocks: "lists",
+            colour_blocks: "colour",
+            variable_blocks: "variables",
+            variables_blocks: "variables",
+            procedure_blocks: "_default",
+            procedures_blocks: "_default",
+            functions_blocks: "_default"
+        };
+
+        var categoryStyles = {
+            logic_category: "logic",
+            loop_category: "loops",
+            loops_category: "loops",
+            math_category: "math",
+            text_category: "texts",
+            texts_category: "texts",
+            list_category: "lists",
+            lists_category: "lists",
+            colour_category: "colour",
+            variable_category: "variables",
+            variables_category: "variables",
+            read_category: "read",
+            print_category: "print",
+            procedure_category: "_default",
+            procedures_category: "_default",
+            functions_category: "_default"
+        };
+
+        if (
+            !workspace ||
+            typeof workspace.getTheme !== "function"
+        ) {
+            return;
+        }
+
+        theme = workspace.getTheme();
+
+        if (!theme) {
+            return;
+        }
+
+        if (typeof theme.setBlockStyle === "function") {
+            Object.keys(blockStyles).forEach(
+                function (styleName) {
+                    var colour = getBwinfCategoryColour(
+                        blockStyles[styleName]
+                    );
+
+                    var oldStyle =
+                        theme.blockStyles &&
+                            theme.blockStyles[styleName]
+                            ? theme.blockStyles[styleName]
+                            : {};
+
+                    if (
+                        colour === null ||
+                        typeof colour !== "string"
+                    ) {
+                        return;
+                    }
+
+                    theme.setBlockStyle(
+                        styleName,
+                        Object.assign({}, oldStyle, {
+                            colourPrimary: colour
+                        })
+                    );
+                }
+            );
+        }
+
+        if (typeof theme.setCategoryStyle === "function") {
+            Object.keys(categoryStyles).forEach(
+                function (styleName) {
+                    var colour = getBwinfCategoryColour(
+                        categoryStyles[styleName]
+                    );
+
+                    if (
+                        colour === null ||
+                        typeof colour !== "string"
+                    ) {
+                        return;
+                    }
+
+                    theme.setCategoryStyle(styleName, {
+                        colour: colour
+                    });
+                }
+            );
+        }
+
+        /*
+         * Das in Codecast 7.8 verwendete WorkspaceSvg stellt diese
+         * Methode bereit. Danach werden die einzelnen Blockfarben
+         * noch einmal gesetzt, damit auch Printer-Sonderblöcke ohne
+         * benannten Theme-Style korrekt aussehen.
+         */
+        if (typeof workspace.refreshTheme === "function") {
+            workspace.refreshTheme();
+        }
+    }
+
+
+    function recolourExistingBlocklyBlocks(context, Blockly) {
+        var workspaces =
+            getAllJwinfBlocklyWorkspaces(Blockly);
 
         workspaces.forEach(function (currentWorkspace) {
             var blocks;
+
+            patchBwinfBlocklyTheme(currentWorkspace);
 
             if (
                 !currentWorkspace ||
@@ -1099,16 +1369,117 @@
                 colour = getBwinfCategoryColour(category);
 
                 if (
-                    colour === null ||
-                    block.__jwinfBwinfColour === colour
+                    colour === null
                 ) {
                     return;
                 }
 
+                /*
+                 * Nicht anhand einer eigenen Markierung überspringen:
+                 * Codecast 7.8 kann sein Theme später erneut anwenden
+                 * und damit eine bereits korrigierte Farbe zurücksetzen.
+                 */
                 block.setColour(colour);
                 block.__jwinfBwinfColour = colour;
             });
         });
+    }
+
+
+    function patchBooleanLabelsInWorkspace(workspace) {
+        var blocks;
+
+        if (
+            !workspace ||
+            typeof workspace.getAllBlocks !== "function"
+        ) {
+            return;
+        }
+
+        blocks = workspace.getAllBlocks(false);
+
+        blocks.forEach(function (block) {
+            var field;
+            var value;
+            var options = [
+                ["True", "TRUE"],
+                ["False", "FALSE"]
+            ];
+
+            if (!block || block.type !== "logic_boolean") {
+                return;
+            }
+
+            field =
+                typeof block.getField === "function"
+                    ? block.getField("BOOL")
+                    : null;
+
+            if (!field) {
+                return;
+            }
+
+            value =
+                typeof field.getValue === "function"
+                    ? field.getValue()
+                    : null;
+
+            if (typeof field.setOptions === "function") {
+                field.setOptions(options);
+            } else {
+                /* Fallback für die in Codecast 7.7 gebündelte Version. */
+                field.menuGenerator_ = options;
+            }
+
+            if (
+                value !== null &&
+                typeof field.setValue === "function"
+            ) {
+                field.setValue(value);
+            }
+
+            if (typeof field.forceRerender === "function") {
+                field.forceRerender();
+            } else if (
+                block.rendered &&
+                typeof block.render === "function"
+            ) {
+                block.render();
+            }
+        });
+    }
+
+
+    function ensurePrinterBooleanLabels() {
+        var context = getMainQuickAlgoContext();
+        var Blockly = getBlockly();
+        var language = (
+            window.stringsLanguage ||
+            getCodecastParameters().language ||
+            ""
+        ).toLowerCase();
+
+        if (
+            language.indexOf("de") !== 0 ||
+            !context ||
+            !isPrinterContext(context)
+        ) {
+            return;
+        }
+
+        /*
+         * Nur die sichtbaren Texte ändern. TRUE/FALSE bleiben die
+         * sprachneutralen internen Werte des Dropdowns; dadurch bleibt
+         * die Codeerzeugung unverändert.
+         */
+        if (Blockly && Blockly.Msg) {
+            Blockly.Msg.LOGIC_BOOLEAN_TRUE = "True";
+            Blockly.Msg.LOGIC_BOOLEAN_FALSE = "False";
+        }
+
+        getAllJwinfBlocklyWorkspaces(Blockly).forEach(
+            patchBooleanLabelsInWorkspace
+        );
     }
 
 
@@ -1125,8 +1496,48 @@
                 ? helper.strings.categories
                 : {};
 
+        var labelCategories = {
+            ausgeben: "print",
+            ausgabe: "print",
+            output: "print",
+            print: "print",
+            schreiben: "print",
+            einlesen: "read",
+            eingabe: "read",
+            input: "read",
+            read: "read",
+            lesen: "read",
+            variablen: "variables",
+            variables: "variables",
+            text: "texts",
+            texte: "texts",
+            texts: "texts",
+            schleifen: "loops",
+            wiederholungen: "loops",
+            loops: "loops",
+            logik: "logic",
+            logic: "logic",
+            mathe: "math",
+            mathematik: "math",
+            math: "math",
+            listen: "lists",
+            lists: "lists",
+            farbe: "colour",
+            farben: "colour",
+            colour: "colour",
+            color: "colour",
+            funktionen: "functions",
+            functions: "functions",
+            prozeduren: "functions",
+            procedures: "functions"
+        };
+
         var labels = document.querySelectorAll(
             "#react-container .blocklyToolboxDiv " +
+            ".blocklyTreeLabel, " +
+            "#react-container .blocklyToolbox " +
+            ".blocklyToolboxCategoryLabel, " +
+            "#react-container .blocklyToolbox " +
             ".blocklyTreeLabel"
         );
 
@@ -1141,6 +1552,7 @@
                 var colour;
                 var cssColour;
                 var row;
+                var categoryElement;
 
                 Object.keys(categoryStrings).some(
                     function (categoryName) {
@@ -1156,7 +1568,28 @@
                     }
                 );
 
+                /*
+                 * Codecast 7.8 liefert die Kategorienamen nicht in
+                 * jedem Render-Schritt über helper.strings. Die
+                 * sichtbaren Standardbezeichnungen sind dann der
+                 * verlässlichste Fallback.
+                 */
+                if (!category) {
+                    category = labelCategories[
+                        labelText.toLowerCase()
+                    ];
+                }
+
                 colour = getBwinfCategoryColour(category);
+
+                if (colour === null) {
+                    category = labelCategories[
+                        labelText.toLowerCase()
+                    ];
+                    colour = getBwinfCategoryColour(
+                        category
+                    );
+                }
 
                 if (colour === null) {
                     return;
@@ -1164,16 +1597,36 @@
 
                 row = label.closest
                     ? label.closest(".blocklyTreeRow")
-                    : label.parentElement;
+                    : null;
 
-                if (row) {
-                    cssColour = getBlocklyCssColour(
-                        colour,
-                        getBlockly()
-                    );
+                categoryElement = label.closest
+                    ? label.closest(
+                        ".blocklyToolboxCategory"
+                    )
+                    : null;
 
-                    if (cssColour) {
+                if (!row && !categoryElement) {
+                    row = label.parentElement;
+                }
+
+                cssColour = getBlocklyCssColour(
+                    colour,
+                    getBlockly()
+                );
+
+                if (cssColour) {
+                    if (row) {
                         row.style.borderLeftColor =
+                            cssColour;
+                    }
+
+                    /*
+                     * Seit Codecast 7.8 liegt der Farbstreifen nicht
+                     * mehr auf blocklyTreeRow, sondern direkt auf der
+                     * neuen Kategorie-Komponente.
+                     */
+                    if (categoryElement) {
+                        categoryElement.style.borderLeftColor =
                             cssColour;
                     }
                 }
@@ -1185,12 +1638,22 @@
     function ensureBwinfBlocklyColours() {
         var context = getMainQuickAlgoContext();
         var Blockly = getBlockly();
+        var workspace = getWorkspace();
+
+        if (!usesBwinfBlocklyColourTheme(context)) {
+            return;
+        }
+
+        /*
+         * Schon anwenden, bevor Codecast den Blockly-Namespace oder
+         * den Workspace öffentlich erreichbar macht.
+         */
+        ensureBwinfBlocklyColourCss();
 
         if (
             !context ||
-            !Blockly ||
-            !isPrinterContext(context) ||
-            !usesBwinfBlocklyColourTheme(context)
+            (!Blockly && !workspace) ||
+            !isPrinterContext(context)
         ) {
             return;
         }
@@ -1209,7 +1672,10 @@
                 copyBwinfBlocklyColours;
         }
 
-        setBwinfBlocklyDefinitionColours(Blockly);
+        if (Blockly) {
+            setBwinfBlocklyDefinitionColours(Blockly);
+        }
+
         recolourExistingBlocklyBlocks(context, Blockly);
         recolourExistingBlocklyToolbox(context);
     }
@@ -1913,9 +2379,26 @@
 
     function getWorkspace() {
         var Blockly = getBlockly();
+        var context = getMainQuickAlgoContext();
         var workspace;
         var workspaces;
         var i;
+
+        /*
+         * Codecast 7.8 bündelt Blockly als Modul. Der Workspace bleibt
+         * über den QuickAlgo-Kontext erreichbar, auch wenn es kein
+         * window.Blockly mehr gibt.
+         */
+        workspace =
+            context &&
+                context.blocklyHelper &&
+                context.blocklyHelper.workspace
+                ? context.blocklyHelper.workspace
+                : null;
+
+        if (workspace) {
+            return workspace;
+        }
 
         if (!Blockly) {
             return null;
@@ -2749,6 +3232,66 @@
     }
 
 
+    function positionBlocklyToolboxCollapser(button) {
+        var elements = getBlocklyToolboxElements();
+        var root = elements.root;
+        var injectionDiv = elements.injectionDiv;
+        var flyout = elements.flyout;
+        var left = 0;
+        var flyoutRect;
+        var injectionRect;
+
+        if (!root || !injectionDiv || !button) {
+            return;
+        }
+
+        if (
+            root.classList.contains(
+                "jwinf-blockly-toolbox-collapsed"
+            )
+        ) {
+            button.style.left = "0px";
+            return;
+        }
+
+        if (flyout) {
+            flyoutRect = flyout.getBoundingClientRect();
+            injectionRect = injectionDiv.getBoundingClientRect();
+
+            if (
+                flyoutRect &&
+                injectionRect &&
+                isFinite(flyoutRect.right) &&
+                isFinite(injectionRect.left) &&
+                flyoutRect.right > injectionRect.left
+            ) {
+                left = flyoutRect.right - injectionRect.left;
+            }
+        }
+
+        if (!left || !isFinite(left) || left <= 0) {
+            left = getBlocklyFlyoutWidth(elements);
+        }
+
+        button.style.left = Math.round(left) + "px";
+    }
+
+
+    function getBlocklyCollapserIcon() {
+        return (
+            '<svg data-prefix="fas" data-icon="chevron-left" ' +
+            'class="svg-inline--fa fa-chevron-left" role="img" ' +
+            'viewBox="0 0 320 512" aria-hidden="true">' +
+            '<path fill="currentColor" d="' +
+            'M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3' +
+            'l192 192c12.5 12.5 32.8 12.5 45.3 0' +
+            's12.5-32.8 0-45.3L77.3 256 246.6 86.6' +
+            'c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5' +
+            '-45.3 0l-192 192z"></path></svg>'
+        );
+    }
+
+
     // function positionBlocklyToolboxCollapser(button) {
     //     var elements = getBlocklyToolboxElements();
     //     var root = elements.root;
@@ -2824,21 +3367,21 @@
 
         blocklyResizeHandlerInstalled = true;
 
-        // /*
-        //  * Der Handler sucht bei jedem Resize den aktuell von React
-        //  * gerenderten Button. Dadurch bleibt genau ein globaler
-        //  * Listener aktiv, auch wenn React die Blockly-Ansicht ersetzt.
-        //  */
-        // window.addEventListener("resize", function () {
-        //     var button = document.querySelector(
-        //         "#react-container " +
-        //         ".jwinf-blockly-toolbox-collapser"
-        //     );
+        /*
+         * Der Handler sucht bei jedem Resize den aktuell von React
+         * gerenderten Button. Dadurch bleibt genau ein globaler
+         * Listener aktiv, auch wenn React die Blockly-Ansicht ersetzt.
+         */
+        window.addEventListener("resize", function () {
+            var button = document.querySelector(
+                "#react-container " +
+                ".jwinf-blockly-toolbox-collapser"
+            );
 
-        //     if (button) {
-        //         positionBlocklyToolboxCollapser(button);
-        //     }
-        // });
+            if (button) {
+                positionBlocklyToolboxCollapser(button);
+            }
+        });
     }
 
     function syncMainPrinterStore() {
@@ -3163,6 +3706,46 @@
 
     // }
 
+
+    function removeBlocklyToolboxCollapser() {
+        var elements = getBlocklyToolboxElements();
+        var root = elements.root;
+        var injectionDiv = elements.injectionDiv;
+        var buttons;
+        var wasCollapsed;
+
+        if (!root || !injectionDiv) {
+            return;
+        }
+
+        wasCollapsed = root.classList.contains(
+            "jwinf-blockly-toolbox-collapsed"
+        );
+
+        buttons = injectionDiv.querySelectorAll(
+            ".jwinf-blockly-toolbox-collapser"
+        );
+
+        Array.prototype.forEach.call(
+            buttons,
+            function (button) {
+                button.remove();
+            }
+        );
+
+        injectionDiv.classList.remove(
+            "jwinf-blockly-toolbox-wrapper"
+        );
+        root.classList.remove(
+            "jwinf-blockly-toolbox-collapsed"
+        );
+
+        if (wasCollapsed) {
+            setBlocklyToolboxVisible(true);
+            resizeBlocklyWorkspaceSoon();
+        }
+    }
+
     function arrangeNativeMenuItems(menu) {
         var aboutItem = findAboutMenuItem(menu);
 
@@ -3333,7 +3916,8 @@
         if (blocklyEnhancementsDirty) {
             blocklyEnhancementsDirty = false;
             ensureBwinfBlocklyColours();
-            enhanceBlocklyToolboxCollapser();
+            ensurePrinterBooleanLabels();
+            removeBlocklyToolboxCollapser();
             makeRobotStartBlocksMovable();
         }
 
