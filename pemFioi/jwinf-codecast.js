@@ -22,6 +22,7 @@
     var observerScheduled = false;
     var localizedAceInstance = null;
     var blocklyResizeHandlerInstalled = false;
+    var compactMenuResizeHandlerInstalled = false;
     var blocklyEnhancementsDirty = true;
 
     /* ---------------------------------------------------------
@@ -1454,9 +1455,10 @@
         var Blockly = getBlockly();
 
         /*
-         * Nur die sichtbaren Texte ändern. TRUE/FALSE bleiben die
-         * sprachneutralen internen Werte des Dropdowns; dadurch bleibt
-         * die Codeerzeugung unverändert.
+         * Der Standardbaustein logic_boolean soll in allen Blockly-
+         * Kontexten sichtbar "True" und "False" verwenden. Die
+         * sprachneutralen internen Werte TRUE/FALSE bleiben erhalten;
+         * dadurch ändert sich an der Codeerzeugung nichts.
          */
         if (Blockly && Blockly.Msg) {
             Blockly.Msg.LOGIC_BOOLEAN_TRUE = "True";
@@ -2806,6 +2808,232 @@
      * Codecast-Menü
      * --------------------------------------------------------- */
 
+    function updateCompactCodecastMenuLayout(menu) {
+        var container;
+        var containerRect;
+        var viewportHeight;
+        var availableHeight;
+        var itemCount = 0;
+        var itemHeight;
+        var i;
+        var item;
+
+        if (!menu) {
+            return;
+        }
+
+        for (i = 0; i < menu.children.length; i++) {
+            item = menu.children[i];
+
+            if (
+                item.classList &&
+                item.classList.contains("menu-item") &&
+                window.getComputedStyle(item).display !== "none"
+            ) {
+                itemCount++;
+            }
+        }
+
+        if (itemCount === 0) {
+            return;
+        }
+
+        container = menu.closest
+            ? menu.closest(".menu-container")
+            : menu.parentElement;
+
+        containerRect = container &&
+            typeof container.getBoundingClientRect === "function"
+            ? container.getBoundingClientRect()
+            : null;
+
+        viewportHeight =
+            window.innerHeight ||
+            document.documentElement.clientHeight ||
+            0;
+
+        availableHeight =
+            containerRect && containerRect.height > 0
+                ? containerRect.height
+                : viewportHeight;
+
+        if (
+            containerRect &&
+            viewportHeight > 0 &&
+            containerRect.top >= 0 &&
+            containerRect.top < viewportHeight
+        ) {
+            availableHeight = Math.min(
+                availableHeight,
+                viewportHeight - containerRect.top
+            );
+        }
+
+        /*
+         * Den verfügbaren Platz gleichmäßig auf alle Einträge
+         * verteilen. 40 px bleiben auch bei kleinen Fenstern gut
+         * bedienbar; 84 px verhindern auf großen Bildschirmen, dass
+         * das Menü wieder unnötig weit auseinandergezogen wird.
+         */
+        itemHeight = Math.floor(
+            Math.max(0, availableHeight - 8) /
+            itemCount
+        );
+
+        itemHeight = Math.max(
+            40,
+            Math.min(84, itemHeight)
+        );
+
+        menu.style.setProperty(
+            "--jwinf-codecast-menu-item-height",
+            itemHeight + "px"
+        );
+    }
+
+
+    function localizeNativeCodecastMenu(menu) {
+        var labels;
+
+        if (!menu) {
+            return;
+        }
+
+        labels = menu.querySelectorAll(
+            ".menu-item>span:last-child"
+        );
+
+        Array.prototype.forEach.call(
+            labels,
+            function (label) {
+                var text = label.textContent
+                    .replace(/\s+/g, " ")
+                    .trim()
+                    .toLowerCase();
+
+                if (text !== "neu laden") {
+                    return;
+                }
+
+                label.textContent = "Laden";
+
+                if (label.parentElement) {
+                    if (
+                        label.parentElement.getAttribute(
+                            "aria-label"
+                        ) === "Neu laden"
+                    ) {
+                        label.parentElement.setAttribute(
+                            "aria-label",
+                            "Laden"
+                        );
+                    }
+
+                    if (
+                        label.parentElement.getAttribute(
+                            "title"
+                        ) === "Neu laden"
+                    ) {
+                        label.parentElement.setAttribute(
+                            "title",
+                            "Laden"
+                        );
+                    }
+                }
+            }
+        );
+    }
+
+    function ensureCompactCodecastMenuStyles() {
+        var style = document.getElementById(
+            "jwinf-codecast-compact-menu"
+        );
+
+        if (!compactMenuResizeHandlerInstalled) {
+            compactMenuResizeHandlerInstalled = true;
+
+            window.addEventListener("resize", function () {
+                window.requestAnimationFrame(function () {
+                    updateCompactCodecastMenuLayout(
+                        document.querySelector(
+                            "#react-container .task-menu"
+                        )
+                    );
+                });
+            });
+        }
+
+        if (style) {
+            return;
+        }
+
+        style = document.createElement("style");
+        style.id = "jwinf-codecast-compact-menu";
+
+        /*
+         * Das rechte Menü gilt für eigene und native Codecast-
+         * Aktionen gleichermaßen. Auf kleinen Bildschirmen mit dem
+         * Menü am unteren Rand bleibt Codecasts Layout unverändert.
+         */
+        style.textContent =
+            "#react-container .menu-container.position-right " +
+            ".task-menu>.menu-item{" +
+            "display:flex!important;" +
+            "flex-direction:row!important;" +
+            "align-items:center!important;" +
+            "justify-content:flex-start!important;" +
+            "gap:10px!important;" +
+            "box-sizing:border-box!important;" +
+            "width:100%!important;" +
+            "min-height:var(" +
+            "--jwinf-codecast-menu-item-height,40px" +
+            ")!important;" +
+            "height:var(" +
+            "--jwinf-codecast-menu-item-height,40px" +
+            ")!important;" +
+            "flex:0 0 var(" +
+            "--jwinf-codecast-menu-item-height,40px" +
+            ")!important;" +
+            "padding:7px 12px!important;" +
+            "font-size:15px!important;" +
+            "line-height:1.2!important;" +
+            "text-align:left!important;" +
+            "white-space:normal!important;" +
+            "}" +
+            "#react-container .menu-container.position-right " +
+            ".task-menu>.menu-item>svg," +
+            "#react-container .menu-container.position-right " +
+            ".task-menu>.menu-item>.bp6-icon{" +
+            "display:inline-flex!important;" +
+            "align-items:center!important;" +
+            "justify-content:center!important;" +
+            "flex:0 0 22px!important;" +
+            "width:22px!important;" +
+            "height:22px!important;" +
+            "margin:0!important;" +
+            "}" +
+            "#react-container .menu-container.position-right " +
+            ".task-menu>.menu-item>.bp6-icon>svg{" +
+            "width:22px!important;" +
+            "height:22px!important;" +
+            "}" +
+            "#react-container .menu-container.position-right " +
+            ".task-menu>.jwinf-codecast-menu-item>" +
+            ".jwinf-codecast-menu-icon{" +
+            "width:22px!important;" +
+            "height:22px!important;" +
+            "margin:0!important;" +
+            "}" +
+            "#react-container .menu-container.position-right " +
+            ".task-menu>.menu-item>span:last-child{" +
+            "flex:1 1 auto!important;" +
+            "min-width:0!important;" +
+            "margin:0!important;" +
+            "}";
+
+        document.head.appendChild(style);
+    }
+
     function closeCodecastMenu() {
         /*
          * Codecast schließt das Menü, wenn außerhalb des
@@ -3893,6 +4121,7 @@
         enhanceTestSelector();
         enhancePythonAvailableBlocks();
         enhanceCodecastDocumentation();
+        ensureCompactCodecastMenuStyles();
 
         /*
          * Blockly durchsuchen wir nur nach Änderungen innerhalb der
@@ -3946,13 +4175,20 @@
                 action: "export-program-svg",
                 label: "Programm als SVG",
                 enabled: settings.svgExport
-            },
-            {
-                action: "export-grid-svg",
-                label: "Spielfeld als SVG",
-                enabled: settings.svgExport
             }
         ];
+
+        /*
+         * Eine eventuell von einer älteren Skriptversion eingefügte
+         * Aktion beim Aktualisieren der Seite ebenfalls entfernen.
+         */
+        var obsoleteGridExport = document.getElementById(
+            "jwinf-codecast-menu-export-grid-svg"
+        );
+
+        if (obsoleteGridExport) {
+            obsoleteGridExport.remove();
+        }
 
         var fragment = document.createDocumentFragment();
         var added = false;
@@ -4005,6 +4241,8 @@
         * in die gewünschte Reihenfolge bringen.
         */
         arrangeNativeMenuItems(menu);
+        localizeNativeCodecastMenu(menu);
+        updateCompactCodecastMenuLayout(menu);
     }
 
 
@@ -4278,6 +4516,30 @@
         return svg;
     }
 
+    function setSvgFontFamily(svg, fontFamily) {
+        var textElements;
+
+        if (!svg) {
+            return;
+        }
+
+        svg.setAttribute("font-family", fontFamily);
+        svg.style.fontFamily = fontFamily;
+
+        textElements = svg.querySelectorAll("text, tspan");
+
+        Array.prototype.forEach.call(
+            textElements,
+            function (element) {
+                element.setAttribute(
+                    "font-family",
+                    fontFamily
+                );
+                element.style.fontFamily = fontFamily;
+            }
+        );
+    }
+
     function getBlocklyParentSvg(workspace) {
         if (
             workspace &&
@@ -4440,6 +4702,16 @@
 
         wrapper.appendChild(canvasClone);
         exportSvg.appendChild(wrapper);
+
+        /*
+         * Blockly übernimmt im Browser häufig nur eine geerbte
+         * Standardschrift. Für eine lokal geöffnete SVG-Datei die
+         * Schrift deshalb ausdrücklich und portabel festlegen.
+         */
+        setSvgFontFamily(
+            exportSvg,
+            "Arial, sans-serif"
+        );
 
         await embedImagesInSvg(exportSvg);
 
