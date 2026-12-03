@@ -7405,11 +7405,24 @@ offsetY: 7, zOrder: 2 },
          
          object.zOrder = maxi + 0.000001;
          resetItem(object, true, infos.dropOnTop === true);
+         context.redisplayCell(coords);
          
          context.checkContainer(coords);
       }
       
       redisplayItem(this.getRobot());
+   };
+   
+   context.redisplayCell = function(coords) {
+      if(!context.display) {
+         return;
+      }
+      var itemsOn = context.getItemsOn(coords.row, coords.col);
+      for(var i = 0; i < itemsOn.length; i++) {
+         if(itemsOn[i].isWritable === true) {
+            redisplayItem(itemsOn[i]);
+         }
+      }
    };
    
    context.dropObject = function(object, coords) {
@@ -7438,6 +7451,7 @@ offsetY: 7, zOrder: 2 },
          redisplayItem(item);
       }
       resetItem(object, true);
+      context.redisplayCell(coords);
       context.checkContainer(coords);
       redisplayItem(this.getRobot());
    };
