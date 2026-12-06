@@ -3740,183 +3740,183 @@
 
     //     ensureBlocklyResizeHandler();
 
-        // existingButton = injectionDiv.querySelector(
-        //     ".jwinf-blockly-toolbox-collapser"
-        // );
+    // existingButton = injectionDiv.querySelector(
+    //     ".jwinf-blockly-toolbox-collapser"
+    // );
 
-        /*
-         * Bei einer nach Kategorien gruppierten Toolbox übernimmt
-         * Blockly selbst die Navigation. Der zusätzliche Einklapppfeil
-         * ist dort nicht sinnvoll.
-         *
-         * Falls beim Levelwechsel noch ein eingeklappter Zustand aktiv
-         * ist, wird dieser ebenfalls wieder aufgehoben.
-         */
-        // if (isBlocklyGroupedByCategory(injectionDiv)) {
-        //     hadCustomState = Boolean(
-        //         existingButton ||
-        //         injectionDiv.classList.contains(
-        //             "jwinf-blockly-toolbox-wrapper"
-        //         ) ||
-        //         root.classList.contains(
-        //             "jwinf-blockly-toolbox-collapsed"
-        //         )
-        //     );
+    /*
+     * Bei einer nach Kategorien gruppierten Toolbox übernimmt
+     * Blockly selbst die Navigation. Der zusätzliche Einklapppfeil
+     * ist dort nicht sinnvoll.
+     *
+     * Falls beim Levelwechsel noch ein eingeklappter Zustand aktiv
+     * ist, wird dieser ebenfalls wieder aufgehoben.
+     */
+    // if (isBlocklyGroupedByCategory(injectionDiv)) {
+    //     hadCustomState = Boolean(
+    //         existingButton ||
+    //         injectionDiv.classList.contains(
+    //             "jwinf-blockly-toolbox-wrapper"
+    //         ) ||
+    //         root.classList.contains(
+    //             "jwinf-blockly-toolbox-collapsed"
+    //         )
+    //     );
 
-        //     if (existingButton) {
-        //         existingButton.remove();
-        //     }
+    //     if (existingButton) {
+    //         existingButton.remove();
+    //     }
 
-        //     injectionDiv.classList.remove(
-        //         "jwinf-blockly-toolbox-wrapper"
-        //     );
+    //     injectionDiv.classList.remove(
+    //         "jwinf-blockly-toolbox-wrapper"
+    //     );
 
-        //     root.classList.remove(
-        //         "jwinf-blockly-toolbox-collapsed"
-        //     );
+    //     root.classList.remove(
+    //         "jwinf-blockly-toolbox-collapsed"
+    //     );
 
-        //     if (hadCustomState) {
-        //         setBlocklyToolboxVisible(true);
-        //         resizeBlocklyWorkspaceSoon();
-        //     }
+    //     if (hadCustomState) {
+    //         setBlocklyToolboxVisible(true);
+    //         resizeBlocklyWorkspaceSoon();
+    //     }
 
-        //     return;
-        // }
+    //     return;
+    // }
 
-        // if (
-        //     existingButton &&
-        //     existingButton.dataset.jwinfBound === "true"
-        // ) {
-        //     positionBlocklyToolboxCollapser(existingButton);
-        //     return;
-        // }
+    // if (
+    //     existingButton &&
+    //     existingButton.dataset.jwinfBound === "true"
+    // ) {
+    //     positionBlocklyToolboxCollapser(existingButton);
+    //     return;
+    // }
 
-        // if (existingButton) {
-        //     existingButton.remove();
-        // }
+    // if (existingButton) {
+    //     existingButton.remove();
+    // }
 
-        // injectionDiv.classList.add(
-        //     "jwinf-blockly-toolbox-wrapper"
-        // );
+    // injectionDiv.classList.add(
+    //     "jwinf-blockly-toolbox-wrapper"
+    // );
 
-        // var button = document.createElement("button");
-        // button.type = "button";
-        // button.className =
-        //     "task-available-blocks-collapser " +
-        //     "jwinf-blockly-toolbox-collapser";
-        // button.dataset.jwinfBound = "true";
-        // button.setAttribute("aria-expanded", "true");
-        // button.setAttribute(
-        //     "aria-label",
-        //     "Bausteinleiste ausblenden"
-        // );
-        // button.setAttribute(
-        //     "title",
-        //     "Bausteinleiste ausblenden"
-        // );
-        // button.innerHTML = getBlocklyCollapserIcon();
+    // var button = document.createElement("button");
+    // button.type = "button";
+    // button.className =
+    //     "task-available-blocks-collapser " +
+    //     "jwinf-blockly-toolbox-collapser";
+    // button.dataset.jwinfBound = "true";
+    // button.setAttribute("aria-expanded", "true");
+    // button.setAttribute(
+    //     "aria-label",
+    //     "Bausteinleiste ausblenden"
+    // );
+    // button.setAttribute(
+    //     "title",
+    //     "Bausteinleiste ausblenden"
+    // );
+    // button.innerHTML = getBlocklyCollapserIcon();
 
-        // button.addEventListener(
-        //     "click",
-        //     function (event) {
-        //         var collapsed;
+    // button.addEventListener(
+    //     "click",
+    //     function (event) {
+    //         var collapsed;
 
-        //         event.preventDefault();
-        //         event.stopPropagation();
+    //         event.preventDefault();
+    //         event.stopPropagation();
 
-        //         if (
-        //             typeof event.stopImmediatePropagation ===
-        //             "function"
-        //         ) {
-        //             event.stopImmediatePropagation();
-        //         }
+    //         if (
+    //             typeof event.stopImmediatePropagation ===
+    //             "function"
+    //         ) {
+    //             event.stopImmediatePropagation();
+    //         }
 
-        //         collapsed = !root.classList.contains(
-        //             "jwinf-blockly-toolbox-collapsed"
-        //         );
+    //         collapsed = !root.classList.contains(
+    //             "jwinf-blockly-toolbox-collapsed"
+    //         );
 
-        //         root.classList.toggle(
-        //             "jwinf-blockly-toolbox-collapsed",
-        //             collapsed
-        //         );
+    //         root.classList.toggle(
+    //             "jwinf-blockly-toolbox-collapsed",
+    //             collapsed
+    //         );
 
-        //         button.classList.toggle(
-        //             "is-collapsed",
-        //             collapsed
-        //         );
+    //         button.classList.toggle(
+    //             "is-collapsed",
+    //             collapsed
+    //         );
 
-        //         button.setAttribute(
-        //             "aria-expanded",
-        //             collapsed ? "false" : "true"
-        //         );
+    //         button.setAttribute(
+    //             "aria-expanded",
+    //             collapsed ? "false" : "true"
+    //         );
 
-        //         button.setAttribute(
-        //             "aria-label",
-        //             collapsed
-        //                 ? "Bausteinleiste einblenden"
-        //                 : "Bausteinleiste ausblenden"
-        //         );
+    //         button.setAttribute(
+    //             "aria-label",
+    //             collapsed
+    //                 ? "Bausteinleiste einblenden"
+    //                 : "Bausteinleiste ausblenden"
+    //         );
 
-        //         button.setAttribute(
-        //             "title",
-        //             collapsed
-        //                 ? "Bausteinleiste einblenden"
-        //                 : "Bausteinleiste ausblenden"
-        //         );
-        //         setBlocklyToolboxVisible(!collapsed);
+    //         button.setAttribute(
+    //             "title",
+    //             collapsed
+    //                 ? "Bausteinleiste einblenden"
+    //                 : "Bausteinleiste ausblenden"
+    //         );
+    //         setBlocklyToolboxVisible(!collapsed);
 
-        //         positionBlocklyToolboxCollapser(button);
-        //         resizeBlocklyWorkspaceSoon();
+    //         positionBlocklyToolboxCollapser(button);
+    //         resizeBlocklyWorkspaceSoon();
 
-        //         window.setTimeout(function () {
-        //             positionBlocklyToolboxCollapser(button);
-        //         }, 80);
+    //         window.setTimeout(function () {
+    //             positionBlocklyToolboxCollapser(button);
+    //         }, 80);
 
-        //         window.setTimeout(function () {
-        //             positionBlocklyToolboxCollapser(button);
-        //         }, 250);
-        //     },
-        //     true
-        // );
+    //         window.setTimeout(function () {
+    //             positionBlocklyToolboxCollapser(button);
+    //         }, 250);
+    //     },
+    //     true
+    // );
 
-        /*
-         * Den Button zunächst unsichtbar und ohne Animation an seine
-         * endgültige Position setzen. Dadurch fliegt er beim Laden
-         * nicht vom linken Rand zur Bausteinleiste.
-         */
-        // button.style.visibility = "hidden";
-        // button.style.transition = "none";
+    /*
+     * Den Button zunächst unsichtbar und ohne Animation an seine
+     * endgültige Position setzen. Dadurch fliegt er beim Laden
+     * nicht vom linken Rand zur Bausteinleiste.
+     */
+    // button.style.visibility = "hidden";
+    // button.style.transition = "none";
 
-        /*
-         * Die Position kann bereits vor dem Einfügen gesetzt werden.
-         * So besitzt der Button beim ersten Rendern direkt die
-         * richtige Ausgangsposition.
-         */
-        // positionBlocklyToolboxCollapser(button);
-        // injectionDiv.appendChild(button);
+    /*
+     * Die Position kann bereits vor dem Einfügen gesetzt werden.
+     * So besitzt der Button beim ersten Rendern direkt die
+     * richtige Ausgangsposition.
+     */
+    // positionBlocklyToolboxCollapser(button);
+    // injectionDiv.appendChild(button);
 
-        /*
-         * Blockly benötigt beim ersten Laden etwas Zeit, bis die
-         * endgültige Breite der Bausteinleiste feststeht.
-         */
-        // window.setTimeout(function () {
-        //     if (!document.documentElement.contains(button)) {
-        //         return;
-        //     }
+    /*
+     * Blockly benötigt beim ersten Laden etwas Zeit, bis die
+     * endgültige Breite der Bausteinleiste feststeht.
+     */
+    // window.setTimeout(function () {
+    //     if (!document.documentElement.contains(button)) {
+    //         return;
+    //     }
 
-        //     positionBlocklyToolboxCollapser(button);
-        //     button.style.visibility = "visible";
+    //     positionBlocklyToolboxCollapser(button);
+    //     button.style.visibility = "visible";
 
-        //     /*
-        //      * Den korrekt positionierten Zustand einmal berechnen lassen,
-        //      * bevor spätere Animationen wieder erlaubt werden.
-        //      */
-        //     button.getBoundingClientRect();
+    //     /*
+    //      * Den korrekt positionierten Zustand einmal berechnen lassen,
+    //      * bevor spätere Animationen wieder erlaubt werden.
+    //      */
+    //     button.getBoundingClientRect();
 
-        //     window.requestAnimationFrame(function () {
-        //         button.style.transition = "";
-        //     });
-        // }, 150);
+    //     window.requestAnimationFrame(function () {
+    //         button.style.transition = "";
+    //     });
+    // }, 150);
 
     // }
 
@@ -4014,6 +4014,7 @@
                 name,
                 environment
             ) {
+                ensureSkulptNestedListPatch();
                 /*
                  * Wichtig: vor addLibrary patchen.
                  *
@@ -4049,6 +4050,162 @@
             }
 
             libraries.forEach(preparePrinterContext);
+        }
+    }
+
+    /* ---------------------------------------------------------
+ * Python: Verschachtelte Listen
+ * --------------------------------------------------------- */
+
+    function ensureSkulptNestedListPatch() {
+        var Sk = window.Sk;
+        var prototype = Sk && Sk.builtin && Sk.builtin.list &&
+            Sk.builtin.list.prototype;
+        var register = Sk && Sk.builtin &&
+            Sk.builtin.registerParentReferenceInChild;
+
+        if (
+            !prototype ||
+            typeof register !== "function" ||
+            typeof prototype.mp$subscript !== "function" ||
+            prototype.__jwinfNestedListPatched ||
+            getCodecastParameters().jwinfNestedListFix === false
+        ) {
+            return;
+        }
+
+        var originalSubscript = prototype.mp$subscript;
+
+        prototype.mp$subscript = function (index) {
+            var value = originalSubscript.apply(this, arguments);
+
+            // Fehlende Referenzen auf übergeordnete Listen ergänzen.
+            // Slices erzeugen dagegen eigenständige Listen.
+            if (
+                Sk.misceval.isIndex(index) &&
+                value instanceof Sk.builtin.list
+            ) {
+                register(this, value);
+            }
+
+            return value;
+        };
+
+        // Auch beim Hinzufügen einer Unterliste mit append()
+        // muss die Referenz registriert werden.
+        var append = prototype.append;
+
+        if (
+            append &&
+            append.d$def &&
+            typeof append.$meth === "function" &&
+            append.d$def.$meth === append.$meth
+        ) {
+            var originalAppend = append.$meth;
+
+            var patchedAppend = function (value) {
+                var result = originalAppend.apply(this, arguments);
+
+                if (value instanceof Sk.builtin.list) {
+                    register(this, value);
+                }
+
+                return result;
+            };
+
+            append.$meth = patchedAppend;
+            append.d$def.$meth = patchedAppend;
+        }
+
+        prototype.__jwinfNestedListPatched = true;
+    }
+
+
+    /* ---------------------------------------------------------
+     * Python: Initiale Cursorposition
+     * --------------------------------------------------------- */
+
+    var initializedPythonEditors = new WeakSet();
+
+    function ensurePythonInitialCursor() {
+        if (
+            getCodecastParameters().jwinfPythonInitialCursor === false
+        ) {
+            return;
+        }
+
+        var store =
+            window.Codecast &&
+            window.Codecast.environments &&
+            window.Codecast.environments.main &&
+            window.Codecast.environments.main.store;
+
+        var state = store && store.getState();
+        var buffers = state && state.buffers;
+
+        var buffer =
+            buffers &&
+            buffers.buffers &&
+            buffers.buffers[buffers.activeBufferName];
+
+        if (!buffer || buffer.platform !== "python") {
+            return;
+        }
+
+        var element = document.querySelector(
+            "#react-container .task-layout-editor-container " +
+            ".editor-frame.ace_editor"
+        );
+
+        var editor = element && element.env && element.env.editor;
+
+        if (
+            !editor ||
+            initializedPythonEditors.has(editor) ||
+            editor.getReadOnly()
+        ) {
+            return;
+        }
+
+        var content = editor.getValue();
+
+        if (!content) {
+            return;
+        }
+
+        initializedPythonEditors.add(editor);
+
+        var lines = content.split("\n");
+        var row = 0;
+
+        // Alle initialen Importanweisungen überspringen.
+        while (
+            row < lines.length &&
+            /^\s*from\s+[\w.]+\s+import\s+\*\s*$/.test(lines[row])
+        ) {
+            row++;
+        }
+
+        // Bereits geschriebene Programme nicht beeinflussen.
+        if (
+            !row ||
+            row >= lines.length ||
+            lines.slice(row).some(function (line) {
+                return line.trim() !== "";
+            })
+        ) {
+            return;
+        }
+
+        var cursor = editor.getCursorPosition();
+
+        if (
+            cursor.row === 0 &&
+            cursor.column === 0 &&
+            editor.selection.isEmpty()
+        ) {
+            editor.moveCursorTo(row, 0);
+            editor.clearSelection();
         }
     }
 
@@ -4113,7 +4270,17 @@
 
     function ensureMenuItems() {
         observerScheduled = false;
+
         ensureQuickAlgoLibraryRegistryPatch();
+
+        // NEU
+        ensureSkulptNestedListPatch();
+        ensurePythonInitialCursor();
+
+        ensureGermanAceMessages();
+        ensureGermanCodecastMessages();
+        updateExpectedOutputVisibility();
+        
         ensureGermanAceMessages();
         ensureGermanCodecastMessages();
         updateExpectedOutputVisibility();
