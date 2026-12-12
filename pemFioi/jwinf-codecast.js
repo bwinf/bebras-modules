@@ -1918,6 +1918,24 @@
             }
         }
 
+        // Codecast 7.8 kennt die sichtbaren Blockly-Variablennamen.
+        var workspace =
+            runner.context &&
+            runner.context.blocklyHelper &&
+            runner.context.blocklyHelper.workspace;
+
+        if (
+            typeof runner.getOriginalVariableName === "function" &&
+            workspace &&
+            typeof workspace.getVariableMap === "function"
+        ) {
+            originalName = runner.getOriginalVariableName(generatedName);
+
+            if (originalName && originalName !== generatedName) {
+                return originalName;
+            }
+        }
+
         database =
             Blockly &&
                 Blockly.JavaScript &&
