@@ -2713,6 +2713,16 @@
                 );
             }
 
+            Blockly.jwinfClipboardProcedures_ = workspace
+                .getTopBlocks(false)
+                .filter(function (topBlock) {
+                    return topBlock !== block &&
+                        topBlock.type.indexOf("procedures_def") === 0;
+                })
+                .map(function (definition) {
+                    return Blockly.Xml.blockToDomWithXY(definition, true);
+                });
+
             showMessage("Bausteine kopiert.");
         } catch (error) {
             console.error(
@@ -2794,7 +2804,43 @@
                     "xml"
                 );
 
+                (Blockly.jwinfClipboardProcedures_ || []).forEach(
+                    function (definition) {
+                        var name = definition.querySelector(
+                            'field[name="NAME"]'
+                        ).textContent;
+
+                        if (!Blockly.Procedures.getDefinition(name, workspace)) {
+                            container.appendChild(definition.cloneNode(true));
+                        }
+                    }
+                );
+
                 container.appendChild(xml);
+
+                var helper = window.quickAlgoLoadedLibraries
+                    .getContext(null, "main").blocklyHelper;
+                var toolbox = JSON.stringify(workspace.options.languageTree);
+                var allowed = Array.prototype.every.call(
+                    container.querySelectorAll("block"),
+                    function (block) {
+                        var type = block.getAttribute("type");
+
+                        return type === "variables_get" ||
+                            toolbox.indexOf('"' + type + '"') !== -1 ||
+                            helper.checkBlocksAreAllowed({
+                                blockState: { type: type }
+                            }, true);
+                    }
+                );
+
+                if (!allowed) {
+                    showMessage(
+                        "Die kopierten Bausteine sind in dieser Aufgabe nicht erlaubt.",
+                        true
+                    );
+                    return;
+                }
 
                 var events = Blockly.Events;
                 var ownGroup =
