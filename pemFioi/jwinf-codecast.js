@@ -1470,6 +1470,85 @@
         );
     }
 
+    function setForEachToolboxDefault(xml) {
+        return xml.replace(
+            /<block type=(["'])controls_forEach\1><\/block>/g,
+            '<block type="controls_forEach">' +
+                '<field name="VAR">eintrag</field>' +
+            '</block>'
+        );
+    }
+
+    function ensureForEachToolboxDefault() {
+        var context = getMainQuickAlgoContext();
+        var helper = context && context.blocklyHelper;
+        var getToolboxXml = helper && helper.getToolboxXml;
+
+        if (
+            typeof getToolboxXml !== "function" ||
+            getToolboxXml.__jwinfForEachDefault
+        ) {
+            return;
+        }
+
+        helper.getToolboxXml = function () {
+            return setForEachToolboxDefault(getToolboxXml.apply(this, arguments));
+        };
+        helper.getToolboxXml.__jwinfForEachDefault = true;
+
+        var workspace = helper.workspace;
+
+        if (workspace && typeof workspace.updateToolbox === "function") {
+            var originalXml = getToolboxXml.call(helper);
+            var updatedXml = setForEachToolboxDefault(originalXml);
+
+            if (updatedXml !== originalXml) {
+                workspace.updateToolbox("<xml>" + updatedXml + "</xml>");
+            }
+        }
+    }
+
+    function ensureForEachLabels() {
+        var Blockly = getBlockly();
+        var oldTitle = "für jeden Wert %1 aus der Liste %2";
+        var newTitle = "für jedes Element %1 in %2";
+
+        if (!Blockly || !Blockly.Msg) {
+            return;
+        }
+
+        var currentTitle = Blockly.Msg.CONTROLS_FOREACH_TITLE;
+        if (currentTitle !== oldTitle && currentTitle !== newTitle) {
+            return;
+        }
+
+        Blockly.Msg.CONTROLS_FOREACH_TITLE = newTitle;
+
+        // Auch bereits angezeigte Blöcke und die Werkzeugleiste aktualisieren.
+        getAllJwinfBlocklyWorkspaces(Blockly).forEach(function (workspace) {
+            workspace.getAllBlocks(false).forEach(function (block) {
+                if (block.type !== "controls_forEach") {
+                    return;
+                }
+
+                block.inputList.forEach(function (input) {
+                    input.fieldRow.forEach(function (field) {
+                        if (field.name || typeof field.getValue !== "function") {
+                            return;
+                        }
+
+                        var label = field.getValue();
+                        if (label === "für jeden Wert") {
+                            field.setValue("für jedes Element", false);
+                        } else if (label === "aus der Liste") {
+                            field.setValue("in", false);
+                        }
+                    });
+                });
+            });
+        });
+    }
+
 
     function recolourExistingBlocklyToolbox(context) {
         var helper =
@@ -4286,12 +4365,44 @@
         localizedAceInstance = ace;
     }
 
+    function ensureBlocklyListClipboardCompatibility() {
+        var context = getMainQuickAlgoContext();
+        var helper = context && context.blocklyHelper;
+        var originalGetBlocksAllowed = helper && helper.getBlocksAllowed;
+
+        if (
+            typeof originalGetBlocksAllowed !== "function" ||
+            originalGetBlocksAllowed.__jwinfListClipboardCompatibility
+        ) {
+            return;
+        }
+
+        helper.getBlocksAllowed = function () {
+            var allowed = originalGetBlocksAllowed.apply(this, arguments);
+
+            // Codecast 7.8 führt die leere Liste als lists_create_empty.
+            // Im kopierten Programm steht sie als lists_create_with.
+            if (
+                allowed.indexOf("lists_create_empty") !== -1 &&
+                allowed.indexOf("lists_create_with") === -1
+            ) {
+                return allowed.concat("lists_create_with");
+            }
+
+            return allowed;
+        };
+
+        helper.getBlocksAllowed.__jwinfListClipboardCompatibility = true;
+    }
+
+
     function ensureMenuItems() {
         observerScheduled = false;
 
         ensureQuickAlgoLibraryRegistryPatch();
 
-        // NEU
+        ensureBlocklyListClipboardCompatibility();
+        ensureForEachToolboxDefault()
         ensureSkulptNestedListPatch();
         ensurePythonInitialCursor();
 
@@ -4317,6 +4428,7 @@
             blocklyEnhancementsDirty = false;
             ensureBwinfBlocklyColours();
             ensureBlocklyBooleanLabels();
+            ensureForEachLabels();
             removeBlocklyToolboxCollapser();
             makeRobotStartBlocksMovable();
         }
