@@ -4157,6 +4157,7 @@
                 name,
                 environment
             ) {
+                ensureSkulptRangeLimit();
                 ensureSkulptNestedListPatch();
                 /*
                  * Wichtig: vor addLibrary patchen.
@@ -4197,8 +4198,8 @@
     }
 
     /* ---------------------------------------------------------
- * Python: Verschachtelte Listen
- * --------------------------------------------------------- */
+    * Python: Verschachtelte Listen
+    * --------------------------------------------------------- */
 
     function ensureSkulptNestedListPatch() {
         var Sk = window.Sk;
@@ -4352,6 +4353,46 @@
         }
     }
 
+    function ensureSkulptRangeLimit() {
+        var Sk = window.Sk;
+        var prototype = Sk && Sk.builtin && Sk.builtin.range_ &&
+            Sk.builtin.range_.prototype;
+        var originalNew = prototype && prototype.tp$new;
+
+        if (typeof originalNew !== "function" || originalNew.__jwinfRangeLimit) {
+            return;
+        }
+
+        var maxLength = 10000n;
+
+        prototype.tp$new = function (args, kwargs) {
+            if (args.length < 1 || args.length > 3 || (kwargs && kwargs.length)) {
+                return originalNew.call(this, args, kwargs);
+            }
+
+            var indices = args.map(function (arg) {
+                return Sk.misceval.asIndexOrThrow(arg);
+            });
+            var start = indices.length === 1 ? 0n : BigInt(indices[0].toString());
+            var stop = BigInt(indices[indices.length === 1 ? 0 : 1].toString());
+            var step = indices.length < 3 ? 1n : BigInt(indices[2].toString());
+            var distance = step < 0n ? start - stop : stop - start;
+            var stepSize = step < 0n ? -step : step;
+
+            if (stepSize !== 0n && distance > maxLength * stepSize) {
+                throw new Sk.builtin.ValueError(
+                    "range() darf höchstens 10.000 Werte enthalten."
+                );
+            }
+
+            return originalNew.call(this, indices.map(function (index) {
+                return new Sk.builtin.int_(index);
+            }), kwargs);
+        };
+
+        prototype.tp$new.__jwinfRangeLimit = true;
+    }
+
     function ensureGermanAceMessages() {
         var ace = window.ace;
         var aceRequire;
@@ -4449,6 +4490,7 @@
 
         ensureBlocklyListClipboardCompatibility();
         ensureForEachToolboxDefault()
+        ensureSkulptRangeLimit();
         ensureSkulptNestedListPatch();
         ensurePythonInitialCursor();
 
